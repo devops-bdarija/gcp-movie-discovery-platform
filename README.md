@@ -89,7 +89,7 @@ The backend publishes events to a Pub/Sub topic. A BigQuery subscription writes 
 ### Clone the repository
 
 ```bash
-git clone https://github.com/AbderrahmaneOd/gcp-movie-discovery-platform.git
+git clone https://github.com/devops-bdarija/gcp-movie-discovery-platform.git
 cd gcp-movie-discovery-platform
 ```
 
@@ -349,14 +349,6 @@ gcloud redis instances describe "$REDIS_INSTANCE" \
 
 The project uses Pub/Sub to publish application events and a BigQuery subscription to write messages to an analytics table.
 
-Enable the services if they are not already enabled:
-
-
-Enable services:
-```bash
-gcloud services enable pubsub.googleapis.com bigquery.googleapis.com
-```
-
 Create BigQuery dataset and table:
 ```bash
 bq mk --location=$REGION --dataset $DATASET
@@ -443,11 +435,13 @@ docker push $REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/movie-backend:latest
 
 **Frontend:**
 
-```bash
-docker build -t $REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/movie-frontend:latest frontend/
+> You can skip building the frontend image until after deploying the backend to Cloud Run, as you will need the generated public `MOVIE_MATCH_BACKEND_URL`.
 
+```bash
+docker build --build-arg NEXT_PUBLIC_API_URL="MOVIE_MATCH_BACKEND_URL" -t $REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/movie-frontend:latest frontend/
 docker push $REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/movie-frontend:latest
 ```
+
 
 Verify images:
 ```bash
@@ -592,7 +586,6 @@ Trigger manually from GitHub Actions tab or enable automatic deployment by uncom
 - `GET /api/movies/search?query={query}` - Search movies
 - `GET /api/movies/{id}` - Get movie details
 - `GET /api/movies/popular` - Get popular movies
-- `GET /api/movies/{id}/recommendations` - Get movie recommendations
 
 ### Favorites
 - `GET /api/favorites` - Get user favorites
